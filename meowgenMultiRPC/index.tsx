@@ -45,7 +45,29 @@ function validate(p:Profile) {
         if ((text||url)&&(!text||!https(url))) throw Error("Укажи текст кнопки и HTTPS-ссылку");
     for(const s of [p.large,p.small]) if(s&&!https(s)&&!/^[-a-z0-9_.]{1,128}$/i.test(s)) throw Error("Укажи ключ картинки или HTTPS-ссылку");
 }
+async function resolveImage(id:string, value:string):Promise<string> {
+    if(/^\d{17,20}$/.test(value))return value;
+    const cdn=value.match(/^https:\/\/cdn\.discordapp\.com\/app-assets\/(\d+)\/(\d+)\./i);
+    if(cdn?.[1]===id)return cdn[2];
+    const key=https(value)?value:value.toLowerCase();
+    if(!https(key)){
+        try {
+            const res=await fetch("https://discord.com/api/v10/oauth2/applications/"+id+"/assets",{
+                credentials:"omit",signal:AbortSignal.timeout(4500)
+            });
+            if(res.ok){
+                const items=await res.json() as Array<{name:string;id:string}>;
+                const hit=items.find(it=>it.name===key);
+                if(hit&&/^\d{17,20}$/.test(hit.id))return hit.id;
+            }
+        }catch{ /* Client lookup below also works offline with cached assets. */ }
+    }
+    const [asset]=await ApplicationAssetUtils.fetchAssetIds(id,[key]);
+    if(!asset)throw Error("Нет изображения");
+    return asset;
+}
 async function build(p:Profile,start:number) {
+    const missing:string[]=[];
     const a:Activity={application_id:p.id,name:p.name,type:p.type,flags:1};
     if(p.details)a.details=p.details;
     if(p.state)a.state=p.state;
@@ -54,13 +76,14 @@ async function build(p:Profile,start:number) {
     if(buttons.length){a.buttons=buttons.map(b=>b[0]);a.metadata={button_urls:buttons.map(b=>b[1])};}
     for(const size of ["large","small"] as const){
         if(!p[size])continue;
-        const [asset]=await ApplicationAssetUtils.fetchAssetIds(p.id,[p[size]]);
-        if(!asset)throw Error("Картинка не найдена: "+size);
+        let asset:string;
+        try{asset=await resolveImage(p.id,p[size]);}
+        catch{missing.push(size==="large"?"большая":"малая");continue;}
         a.assets??={};
         if(size==="large"){a.assets.large_image=asset;a.assets.large_text=p.largeText||undefined;}
         else{a.assets.small_image=asset;a.assets.small_text=p.smallText||undefined;}
     }
-    return a;
+    return {a,missing};
 }
 
 let enabled=false, owner="", data:Data={cards:[],active:[]};
@@ -81,9 +104,9 @@ async function publish(p:Profile){
     jobs.set(p.key,job);refresh();
     try{
         validate(p);
-        const a=await build(p,job.start);
+        const {a,missing}=await build(p,job.start);
         if(jobs.get(p.key)!==job||!enabled||owner!==UserStore.getCurrentUser()?.id)return;
-        send(p.key,a);job.status="Передано клиенту";
+        send(p.key,a);job.status="Передано клиенту"+(missing.length?" · Без картинки ("+missing.join(", ")+"). Проверь ID приложения и ключ или введи ID картинки.":"");
     }catch(e){
         if(jobs.get(p.key)!==job)return;
         send(p.key,null);job.status="Ошибка · "+String(e instanceof Error?e.message:e);
@@ -151,7 +174,7 @@ function Panel(){
         {input("id","Application ID · отдельный для каждой карточки")}
         {input("details","Первая строка")}{input("state","Вторая строка")}
         <label><input type="checkbox" checked={p.timer} onChange={e=>edit({timer:e.target.checked})}/> Время с запуска</label>
-        <details><summary>Картинки · ключ или HTTPS</summary>
+        <details><summary>Картинки · ключ, ID или HTTPS</summary>
             <div className="mg-row">{input("large","Большая")}{input("largeText","Подсказка")}</div>
             <div className="mg-row">{input("small","Малая")}{input("smallText","Подсказка")}</div>
         </details>
