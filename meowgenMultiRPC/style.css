@@ -1,0 +1,10 @@
+.mg-rpc{border-radius:16px;padding:15px;background:linear-gradient(145deg,#291e39,#151523);color:#f7ecff;font:14px/1.45 var(--font-primary,sans-serif);overflow-wrap:anywhere}
+.mg-rpc strong{color:#ffaad9;font-size:19px}.mg-rpc label{display:block;margin:9px 0;color:#dfd3ed}
+.mg-rpc .mg-list,.mg-rpc .mg-row{display:flex;gap:7px;flex-wrap:wrap}.mg-rpc .mg-row label{flex:1 1 130px;min-width:0;margin-bottom:0}
+.mg-rpc .mg-list{margin:12px 0}.mg-rpc input:not([type=checkbox]),.mg-rpc select,.mg-rpc button{box-sizing:border-box;font:inherit;color:#fff;background:#151324;border:1px solid #514361;border-radius:8px;padding:8px}
+.mg-rpc input:not([type=checkbox]),.mg-rpc select{display:block;width:100%;margin-top:4px}
+.mg-rpc button,.mg-rpc summary{cursor:pointer}.mg-rpc button{background:#332944;max-width:100%}
+.mg-rpc button[aria-pressed=true],.mg-rpc button:hover{border-color:#ffaad9;color:#ffaad9}.mg-rpc button:disabled{opacity:.45}
+.mg-rpc input{accent-color:#ffaad9}.mg-rpc .mg-on,.mg-rpc .mg-on:hover{background:#ffaad9;color:#271b35}
+.mg-rpc details{border-top:1px solid #493c56;padding:10px 0}.mg-rpc p{font-size:12px;color:#c9bdd9;margin:10px 0}
+.mg-rpc [role=status],.mg-rpc small{color:#ffc4e1}.mg-rpc .mg-preview{padding:12px 15px;border-radius:9px;background:#12111f;border-left:3px solid #f8a7db}
