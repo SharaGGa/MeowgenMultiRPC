@@ -28,3 +28,37 @@ CARDS
 • Be sure to save your changes before switching to a different card. To start, click "Launch" or "Launch all by ID." Active cards are restored the next time you launch for the same account. "Stop all" removes them and disables auto-launch. Disabling the plugin removes the cards while preserving your selections.
 • Enable activity display in Discord. If CustomRPC interferes, disable it. "Sent to client" refers to a local Discord event; it does not confirm that the activity is visible to your friends. Only one card can be displayed in your profile at a time. Check the activity tab from a second account to verify.
 • This is a third-party client modification. Using a modified client may violate Discord's terms of service. The Vencord support team does not provide assistance for custom builds.
+
+
+
+
+MeowgenMultiRPC • пользовательский плагин для Vencord / Discord Desktop
+
+Плагин работает внутри интерфейса Discord. Прежние Start.cmd, локальный сервер и фоновые процессы Node.js запускать не надо. Закрой старую программу через «Выход». Сохрани profiles.json, если он уже есть.
+
+УСТАНОВКА В WINDOWS
+Обычная сборка Vencord не подхватывает файлы пользовательских плагинов. Нужна сборка из исходников. Сделай резервную копию своих настроек Vencord. Если уже есть своя сборка с другими плагинами, перейди к ручному способу.
+
+1. Установи Git для Windows https://git-scm.com/download/win и Node.js 24 LTS https://nodejs.org/ . Для pnpm в новом терминале выполни
+   npm install -g pnpm@12.29.0
+2. Распакуй архив в постоянную папку с правом записи, например D:\Meowgen. Не запускай из ZIP.
+3. Открой Build.cmd. Он загрузит исходники Vencord из GitHub, выберет проверенную при сборке ревизию 39263b01c71bc93d0c31dab5df4d28dfc99f29aa, скопирует плагин и запустит pnpm install --frozen-lockfile и pnpm build. Нужен интернет.
+4. Когда появится вопрос об установщике, полностью закрой Discord через значок в трее. Y открывает установщик Vencord, N завершает работу без установки. Выбери нужный Discord. Если установщик отмечает прежнюю сборку как установленную, сначала убери её через Uninstall, затем выбери Install для новой.
+5. Оставь папку Vencord на месте. Закрой консоль. Открой Discord → Настройки → Vencord → Plugins → MeowgenMultiRPC. Включи плагин и нажми шестерёнку. При необходимости перезагрузи Discord через Ctrl+R. Не запускай Build.cmd каждый раз.
+
+РУЧНАЯ УСТАНОВКА
+Скопируй каталог meowgenMultiRPC в Vencord\src\userplugins. Проверь путь src\userplugins\meowgenMultiRPC\index.tsx и соседний style.css. В папке исходников Vencord выполни по порядку
+   pnpm install --frozen-lockfile
+   pnpm build
+   pnpm inject
+Последняя команда нужна при первой установке сборки. Если сборка уже подключена, после пересборки перезапусти Discord. Build.cmd не заменяет существующий каталог Vencord. Если сборка прервалась после копирования файлов, продолжи вручную с pnpm install в папке Vencord.
+Инструкция и обновления https://docs.vencord.dev/installing/custom-plugins/
+При обновлении исходников Vencord может понадобиться адаптация плагина. Для возврата закрой Discord, выполни pnpm uninject из каталога своей сборки и установи обычную версию Vencord.
+
+КАРТОЧКИ
+• Чтобы перенести настройки, раскрой «Перенос профилей и удаление» и выбери profiles.json из старой программы. Импорт добавляет карточки, заменяя нетронутые примеры. Импортированные карточки выключены. Лимит редактора — 12.
+• Для новых карточек создай отдельные приложения через https://discord.com/developers/applications и скопируй Application ID из General Information. Пароли, токен и Client Secret не нужны.
+• Изображения задаются ключами из Rich Presence → Art Assets или прямыми HTTPS-ссылками. Загрузи локальные картинки через портал Discord. Для каждой кнопки укажи текст и HTTPS-ссылку.
+• Сохраняй изменения до выбора другой карточки. Для запуска нажми «Запустить» или «Запустить все с ID». Активные карточки восстанавливаются при следующем запуске для того же аккаунта. «Стоп все» снимает их и отключает автозапуск. Отключение плагина снимает карточки, сохраняя выбор.
+• Включи показ активности в Discord. Если мешает CustomRPC, отключи его. «Передано клиенту» означает локальное событие Discord. Показ у друзей не подтверждается. В профиле может отображаться одна карточка. Проверь вкладку активностей со второго аккаунта.
+• Это сторонняя модификация клиента. Использование модифицированного клиента может нарушать правила Discord. Поддержка Vencord не обслуживает пользовательские сборки.
