@@ -8,3 +8,5 @@
 .mg-rpc input{accent-color:#ffaad9}.mg-rpc .mg-on,.mg-rpc .mg-on:hover{background:#ffaad9;color:#271b35}
 .mg-rpc details{border-top:1px solid #493c56;padding:10px 0}.mg-rpc p{font-size:12px;color:#c9bdd9;margin:10px 0}
 .mg-rpc [role=status],.mg-rpc small{color:#ffc4e1}.mg-rpc .mg-preview{padding:12px 15px;border-radius:9px;background:#12111f;border-left:3px solid #f8a7db}
+.mg-rpc .mg-auto{margin:12px 0;border-radius:12px;padding:4px 12px 8px;background:#201c32;border:1px solid #554364}
+.mg-rpc .mg-auto .mg-list{align-items:center}.mg-rpc .mg-auto small{font-size:13px}

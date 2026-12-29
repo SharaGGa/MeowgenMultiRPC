@@ -1,64 +1,85 @@
-MeowgenMultiRPC • A custom plugin for Vencord / Discord Desktop
+# MeowgenMultiRPC
 
-This plugin operates within the Discord interface. There is no need to run the old `Start.cmd`, a local server, or background Node.js processes. Please close the old program using the "Exit" option. If you already have a `profiles.json` file, make sure to save it.
+**English** · [Русский](README.ru.md) · [Example profiles](examples/profiles.example.json) · [Publishing](docs/PUBLISH.md)
 
-INSTALLATION ON WINDOWS
-The standard Vencord build does not support custom plugins; you must build it from the source code. Please back up your existing Vencord settings. If you already have a custom build containing other plugins, please refer to the manual installation method.
+A Vencord plugin for managing Discord Rich Presence cards from one panel. Keep a personal card running, follow VS Code’s existing integration and show a fallback while a game is open. The plugin runs inside desktop Discord without a separate helper process.
 
-1. Install Git for Windows (https://git-scm.com/download/win) and Node.js 24 LTS (https://nodejs.org/). In a new terminal, install `pnpm` by running:
-`npm install -g pnpm@12.29.0`
-2. Extract the archive to a permanent folder where you have write permissions (e.g., `D:\Meowgen`). Do not run the files directly from the ZIP archive.
-3. Open `Build.cmd`. This script will download the Vencord source code from GitHub, select a verified revision (`39263b01c71bc93d0c31dab5df4d28dfc99f29aa`), copy the plugin, and execute `pnpm install --frozen-lockfile` followed by `pnpm build`. An internet connection is required.
-4. When prompted by the installer, ensure Discord is completely closed (check the system tray). Select `Y` to launch the Vencord installer, or `N` to exit without installing. Choose the appropriate Discord instance. If the installer indicates that a previous build is already installed, select "Uninstall" first, then choose "Install" for the new version.
-5. Keep the Vencord folder in its location. Close the console window. Open Discord → Settings → Vencord → Plugins → MeowgenMultiRPC. Enable the plugin and click the gear icon. If necessary, restart Discord by pressing Ctrl+R. You do not need to run `Build.cmd` every single time.
+> You can save up to **12 profiles per account**. Discord decides which activities other people see. The preview and diagnostics only show local information. The settings panel is in Russian, so this guide includes the exact labels.
 
-MANUAL INSTALLATION
-Copy the `meowgenMultiRPC` directory into `Vencord\src\userplugins`. Ensure the path `src\userplugins\meowgenMultiRPC\index.tsx` (along with the accompanying `style.css`) is correct. In the Vencord source directory, run the following commands in order:
+## Install on Windows
+
+Use a desktop Discord installation and a custom Vencord build. A standard Vencord installation alone cannot load this source folder. This is an unofficial client modification. Review the code and Discord’s [terms](https://discord.com/terms) before installing.
+
+1. Install [Git for Windows](https://git-scm.com/download/win) and [Node.js 24](https://nodejs.org/en/download). Open Git Bash and install the package manager used by the pinned build.
+
+   ```bash
+   npm install --global pnpm@12.29.0
+   git --version
+   node --version
+   pnpm --version
+   ```
+
+2. On this repository’s GitHub page, select **Code → Download ZIP** and extract it to a permanent folder. Alternatively, copy **Code → HTTPS** and run `git clone <copied-url> MeowgenMultiRPC` with your actual URL.
+3. Fully quit Discord from the system tray. Double-click **Build.cmd** in the extracted folder. It clones [Vencord at 39263b0](https://github.com/Vendicated/Vencord/tree/39263b01c71bc93d0c31dab5df4d28dfc99f29aa), copies the plugin into `src/userplugins`, installs dependencies and builds Vencord.
+4. Press **Y** to open the installer and select your Discord installation. If you chose **N**, run `cd Vencord` and then `pnpm inject` from the project folder when ready. Keep the Vencord folder in place.
+5. Open **Discord → User Settings → Vencord → Plugins**, enable **MeowgenMultiRPC** and open its gear icon.
+
+### Already building Vencord from source?
+
+Skip Build.cmd. Copy the entire `meowgenMultiRPC` folder to `Vencord/src/userplugins/`. Check that `index.tsx` and `style.css` are directly inside it. From the Vencord source root run the following commands using that checkout’s required pnpm version.
+
+```bash
 pnpm install --frozen-lockfile
 pnpm build
-pnpm inject
-The final command is required only for the initial installation of the build. If the build is already integrated, simply restart Discord after rebuilding. `Build.cmd` does not replace your existing Vencord directory. If the build process is interrupted after copying the files, you can resume manually by running `pnpm install` inside the Vencord folder.
-For instructions and updates, visit: https://docs.vencord.dev/installing/custom-plugins/
-Updating the Vencord source code may require adjustments to the plugin. To revert, close Discord, run `pnpm uninject` from your build directory, and install the standard version of Vencord.
+```
 
-CARDS
-• To migrate your settings, expand the "Profile Migration & Deletion" section and select the `profiles.json` file from your previous installation. Importing will add your cards, replacing the default example entries. Imported cards are disabled by default. The editor supports a maximum of 12 cards.
-• For new cards, create separate applications via https://discord.com/developers/applications and copy the "Application ID" from the "General Information" tab. You do not need to provide passwords, tokens, or a "Client Secret."
-• Images are defined using keys from the "Rich Presence" → "Art Assets" section, or by providing direct HTTPS links. Upload local images via the Discord developer portal. For each button, specify the label text and an HTTPS link.
-• Be sure to save your changes before switching to a different card. To start, click "Launch" or "Launch all by ID." Active cards are restored the next time you launch for the same account. "Stop all" removes them and disables auto-launch. Disabling the plugin removes the cards while preserving your selections.
-• Enable activity display in Discord. If CustomRPC interferes, disable it. "Sent to client" refers to a local Discord event; it does not confirm that the activity is visible to your friends. Only one card can be displayed in your profile at a time. Check the activity tab from a second account to verify.
-• This is a third-party client modification. Using a modified client may violate Discord's terms of service. The Vencord support team does not provide assistance for custom builds.
+If this checkout is already connected to Discord, restart Discord. Otherwise close Discord and run `pnpm inject`. Other revisions may change internal APIs. See the [Vencord installation guide](https://docs.vencord.dev/installing/).
 
+## Create your first card
 
+Select **Meowgen** or press **+**. Set **Название** to your display name, **Тип** to **Соревнуется** (Competing) and **Когда показывать** to **Вручную** (Manual). Leave Application ID blank for a text-only test. Fill in the two lines, optionally enable **Время с запуска** for elapsed time and press **Запустить**. Save edits with **Сохранить** before switching tabs.
 
+| Mode in the panel | Behaviour |
+| --- | --- |
+| Вручную | Stays active until stopped. |
+| Пока открыта программа | Matches an app name or executable detected by Discord. Use `{app}` in either line. |
+| Пока есть активность Discord | Uses a matching activity name or ID as a trigger. Insert `{app}`, `{details}` or `{state}` in either line. |
+| Родная активность Discord | Tracks the original integration without publishing a duplicate. Discord controls it. |
 
-MeowgenMultiRPC • пользовательский плагин для Vencord / Discord Desktop
+Use **Из Discord → Обновить источники** to find sources. Matching ignores case but requires the full name, executable or ID. Check both lines for private project names before sharing them.
 
-Плагин работает внутри интерфейса Discord. Прежние Start.cmd, локальный сервер и фоновые процессы Node.js запускать не надо. Закрой старую программу через «Выход». Сохрани profiles.json, если он уже есть.
+**Запустить настроенные** starts the selected profile, linked profiles, profiles with IDs and already active profiles. Start other manual text cards individually. **Остановить** stops one card. **Стоп все** stops plugin cards and tracking, leaving Discord integrations and the VS Code switch alone. Active selections are restored for each account when the plugin starts.
 
-УСТАНОВКА В WINDOWS
-Обычная сборка Vencord не подхватывает файлы пользовательских плагинов. Нужна сборка из исходников. Сделай резервную копию своих настроек Vencord. Если уже есть своя сборка с другими плагинами, перейди к ручному способу.
+## Meowgen + VS Code + STALZONE
 
-1. Установи Git для Windows https://git-scm.com/download/win и Node.js 24 LTS https://nodejs.org/ . Для pnpm в новом терминале выполни
-   npm install -g pnpm@12.29.0
-2. Распакуй архив в постоянную папку с правом записи, например D:\Meowgen. Не запускай из ZIP.
-3. Открой Build.cmd. Он загрузит исходники Vencord из GitHub, выберет проверенную при сборке ревизию 39263b01c71bc93d0c31dab5df4d28dfc99f29aa, скопирует плагин и запустит pnpm install --frozen-lockfile и pnpm build. Нужен интернет.
-4. Когда появится вопрос об установщике, полностью закрой Discord через значок в трее. Y открывает установщик Vencord, N завершает работу без установки. Выбери нужный Discord. Если установщик отмечает прежнюю сборку как установленную, сначала убери её через Uninstall, затем выбери Install для новой.
-5. Оставь папку Vencord на месте. Закрой консоль. Открой Discord → Настройки → Vencord → Plugins → MeowgenMultiRPC. Включи плагин и нажми шестерёнку. При необходимости перезагрузи Discord через Ctrl+R. Не запускай Build.cmd каждый раз.
+1. Start Meowgen as Competing. Keep the VS Code Rich Presence extension enabled. Stop any duplicate custom cards for the same programs.
+2. Turn on **VS Code — «Смотрит», игра — «Играет»**. This experimental option changes the next recognised VS Code Playing event to Watching. Restart VS Code. It does not create an integration on its own.
+3. Launch STALZONE and enable game sharing in Discord. Select **Проверить сейчас** and inspect **Диагностика**. If the game is detected but has no activity, select **Настроить резерв STALZONE**, choose **Играет** and press **Запустить**. The fallback stops when a matching original activity appears or the game closes.
+4. Ask a friend to check your full profile’s Activity tab. Three local entries do not guarantee three public cards. To undo the type change, turn off the switch and restart VS Code.
 
-РУЧНАЯ УСТАНОВКА
-Скопируй каталог meowgenMultiRPC в Vencord\src\userplugins. Проверь путь src\userplugins\meowgenMultiRPC\index.tsx и соседний style.css. В папке исходников Vencord выполни по порядку
-   pnpm install --frozen-lockfile
-   pnpm build
-   pnpm inject
-Последняя команда нужна при первой установке сборки. Если сборка уже подключена, после пересборки перезапусти Discord. Build.cmd не заменяет существующий каталог Vencord. Если сборка прервалась после копирования файлов, продолжи вручную с pnpm install в папке Vencord.
-Инструкция и обновления https://docs.vencord.dev/installing/custom-plugins/
-При обновлении исходников Vencord может понадобиться адаптация плагина. Для возврата закрой Discord, выполни pnpm uninject из каталога своей сборки и установи обычную версию Vencord.
+## Images and links
 
-КАРТОЧКИ
-• Чтобы перенести настройки, раскрой «Перенос профилей и удаление» и выбери profiles.json из старой программы. Импорт добавляет карточки, заменяя нетронутые примеры. Импортированные карточки выключены. Лимит редактора — 12.
-• Для новых карточек создай отдельные приложения через https://discord.com/developers/applications и скопируй Application ID из General Information. Пароли, токен и Client Secret не нужны.
-• Изображения задаются ключами из Rich Presence → Art Assets или прямыми HTTPS-ссылками. Загрузи локальные картинки через портал Discord. Для каждой кнопки укажи текст и HTTPS-ссылку.
-• Сохраняй изменения до выбора другой карточки. Для запуска нажми «Запустить» или «Запустить все с ID». Активные карточки восстанавливаются при следующем запуске для того же аккаунта. «Стоп все» снимает их и отключает автозапуск. Отключение плагина снимает карточки, сохраняя выбор.
-• Включи показ активности в Discord. Если мешает CustomRPC, отключи его. «Передано клиенту» означает локальное событие Discord. Показ у друзей не подтверждается. В профиле может отображаться одна карточка. Проверь вкладку активностей со второго аккаунта.
-• Это сторонняя модификация клиента. Использование модифицированного клиента может нарушать правила Discord. Поддержка Vencord не обслуживает пользовательские сборки.
+For a branded card, open the [Discord Developer Portal](https://discord.com/developers/applications), create or select your app and copy **General Information → Application ID** (17–20 digits). Use a distinct ID for each active custom card that needs one. Never enter a token, public key or client secret in this field.
+
+Upload images under **Rich Presence → Art Assets**, save and copy the exact asset key into **Картинки → Большая** or **Малая**. For an asset called `meowgen`, use `meowgen` instead of `large`. The plugin also accepts numeric asset IDs or HTTPS URLs. Add optional hover text and up to two label/HTTPS URL pairs under **Кнопки**. Image and button display depends on Discord. Asset lookup can contact Discord’s API.
+
+## Import, update and remove
+
+- In **Перенос профилей и удаление**, select [profiles.example.json](examples/profiles.example.json). Import accepts a JSON array of 1–12 objects up to 150,000 bytes. Unchanged inactive starter cards may be removed. Other cards stay within the 12-card total. Review the source names and start the imported cards yourself. Types are 0 Playing, 2 Listening, 3 Watching and 5 Competing.
+- To delete a card, press **Удалить карточку** and confirm. Keep at least one profile.
+- For an installation made with Build.cmd, quit Discord. Pull the latest release with `git pull --ff-only` from a clean plugin checkout or copy the new plugin folder and Update.cmd beside the existing Vencord folder. Run **Update.cmd**. It backs up both source files under `Vencord/backup-meowgen-…` and rebuilds. Restart Discord after **Done**. Manual installations should repeat the manual copy and build steps.
+- To roll back, restore both backed-up files to the userplugin folder and rebuild. The backup covers source files only. To remove the plugin, disable it, move its folder outside `src/userplugins`, rebuild and restart. To remove the entire custom Vencord installation, quit Discord and run `pnpm uninject` in its source root.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Build.cmd says Vencord already exists | Use Update.cmd for a complete installation. For an interrupted build, inspect the error and use the manual steps. Keep local changes. |
+| Plugin missing | Confirm the source path and that Discord uses the build you just compiled. |
+| Waiting for source | Launch the app, check Discord’s registered games and refresh the source list. Choose the detected name. |
+| Image missing | Check the app ID and asset key, then try a text-only card. |
+| Only two activities visible | Close VS Code temporarily to isolate game detection. Compare diagnostics with a friend’s view. If the switch is disabled, this client lacks the required hook. |
+
+When reporting a problem, include the build revision, relevant error and redacted diagnostics. Leave out tokens and private paths.
+
+[GNU GPL v3 or later](LICENSE)
